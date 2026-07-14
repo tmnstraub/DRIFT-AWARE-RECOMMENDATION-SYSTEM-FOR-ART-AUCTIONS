@@ -1,0 +1,9 @@
+baseline:
+  label_column: "Interaction"
+  random_seed: 42
+  evaluation:
+    top_k: 3
+  mlflow:
+    enabled: true
+    experiment_name: "art_recommender_baseline"
+    run_name_prefix: "baseline"

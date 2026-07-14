@@ -1,0 +1,29 @@
+# Catalog entries for the drift_stream_adapted pipeline.
+# Re-verifies the layered drift detector against the adapted model's
+# fresh predictions, using the same frozen calibration as drift_stream.
+
+fresh_auction_stream_adapted:
+  type: MemoryDataset
+  copy_mode: assign
+
+drift_stream_reference_adapted:
+  type: MemoryDataset
+  copy_mode: assign
+
+drift_stream_state_adapted:
+  type: MemoryDataset
+  copy_mode: assign
+
+drift_stream_layer4_adapted:
+  type: kedro_datasets.json.JSONDataset
+  filepath: data/08_reporting/drift/drift_stream_layer4_adapted.json
+  save_args:
+    indent: 2
+
+drift_stream_timeline_adapted:
+  type: pandas.ParquetDataset
+  filepath: data/08_reporting/drift/drift_stream_timeline_adapted.parquet
+
+drift_stream_summary_adapted:
+  type: kedro_datasets.yaml.YAMLDataset
+  filepath: data/08_reporting/drift/drift_stream_summary_adapted.yml

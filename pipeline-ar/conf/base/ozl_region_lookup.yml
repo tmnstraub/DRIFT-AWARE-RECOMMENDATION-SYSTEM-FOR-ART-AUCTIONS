@@ -1,0 +1,38 @@
+region_lookup:
+  china: China
+  qing: China
+  tibet: China
+  japan: Japan
+  meiji: Japan
+  india: India
+  germany: Germany
+  deutschland: Germany
+  munich: Germany
+  muenchen: Germany
+  berlin: Germany
+  bremen: Germany
+  stuttgart: Germany
+  france: France
+  paris: France
+  england: United Kingdom
+  london: United Kingdom
+  uk: United Kingdom
+  usa: USA
+  america: USA
+  unitedstates: USA
+  mexico: Mexico
+  italy: Italy
+  rome: Italy
+  florence: Italy
+  switzerland: Switzerland
+  zurich: Switzerland
+  austria: Austria
+  vienna: Austria
+  netherlands: Netherlands
+  holland: Netherlands
+  spain: Spain
+  belgium: Belgium
+  russia: Russia
+  poland: Poland
+  czech: Czech Republic
+  prague: Czech Republic

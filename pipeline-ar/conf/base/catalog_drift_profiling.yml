@@ -1,0 +1,85 @@
+# Catalog entries for the drift_profiling pipeline.
+
+# Intermediate MemoryDatasets
+profiling_combined_structured:
+  type: MemoryDataset
+  copy_mode: assign
+
+profiling_combined_features:
+  type: MemoryDataset
+  copy_mode: assign
+
+# Persisted outputs under 08_reporting
+profiling_feature_drift_timeline:
+  type: pandas.ParquetDataset
+  filepath: data/08_reporting/profiling/profiling_feature_drift_timeline.parquet
+
+profiling_feature_drift_bh:
+  type: pandas.ParquetDataset
+  filepath: data/08_reporting/profiling/profiling_feature_drift_bh.parquet
+
+profiling_label_drift_timeline:
+  type: pandas.ParquetDataset
+  filepath: data/08_reporting/profiling/profiling_label_drift_timeline.parquet
+
+profiling_composition_drift_timeline:
+  type: pandas.ParquetDataset
+  filepath: data/08_reporting/profiling/profiling_composition_drift_timeline.parquet
+
+profiling_embedding_drift_timeline:
+  type: pandas.ParquetDataset
+  filepath: data/08_reporting/profiling/profiling_embedding_drift_timeline.parquet
+
+profiling_covariate_magnitudes:
+  type: pandas.ParquetDataset
+  filepath: data/08_reporting/profiling/profiling_covariate_magnitudes.parquet
+
+profiling_prior_magnitudes:
+  type: pandas.ParquetDataset
+  filepath: data/08_reporting/profiling/profiling_prior_magnitudes.parquet
+
+profiling_concept_magnitudes:
+  type: pandas.ParquetDataset
+  filepath: data/08_reporting/profiling/profiling_concept_magnitudes.parquet
+
+profiling_class_conditional_magnitudes:
+  type: pandas.ParquetDataset
+  filepath: data/08_reporting/profiling/profiling_class_conditional_magnitudes.parquet
+
+# σ_PXgivenY under the forward-detector geometry (trailing-N-date ref vs
+# K-auction test window). Calibration p95 in feature_drift_calibration.json
+# is derived from this; the descriptive magnitudes above remain for the
+# profiling notebook's window-vs-window reporting.
+profiling_class_conditional_forward_magnitudes:
+  type: pandas.ParquetDataset
+  filepath: data/08_reporting/profiling/profiling_class_conditional_forward_magnitudes.parquet
+
+profiling_drift_types:
+  type: pandas.ParquetDataset
+  filepath: data/08_reporting/profiling/profiling_drift_types.parquet
+
+drift_profile_summary:
+  type: kedro_datasets.yaml.YAMLDataset
+  filepath: data/08_reporting/profiling/drift_profile_summary.yml
+
+# Calibration artefact consumed by the forward drift_detection pipeline.
+# Per-feature historical p50/p95/p99 σ_PX + Webb pattern, per-class
+# σ_PXgivenY quantiles for Sold and Inquiry, and the PCA-CD change-score
+# distribution on text embeddings. The layered detector reads this to
+# decide per-feature alarm thresholds without re-scanning the 28-window
+# history every run.
+feature_drift_calibration:
+  type: kedro_datasets.json.JSONDataset
+  filepath: data/08_reporting/profiling/feature_drift_calibration.json
+  save_args:
+    indent: 2
+
+# Intermediate: Layer 3c empirical |z| null bootstrap (Conde et al. 2022,
+# Eq. 3). Merged into feature_drift_calibration.json under the
+# `stepd_hr1_null` key by compute_drift_calibration; persisted separately
+# as well for inspection / reproducer notebooks.
+stepd_hr1_null_calibration:
+  type: kedro_datasets.json.JSONDataset
+  filepath: data/08_reporting/profiling/stepd_hr1_null_calibration.json
+  save_args:
+    indent: 2

@@ -1,0 +1,55 @@
+# Catalog entries for the multirec_adapted pipeline.
+# Sibling of multirec_production: trains a separate adapted model on
+# train + val + fresh[<= first drift auction] and re-scores the full
+# fresh batch so drift_stream_adapted can re-verify with the same
+# frozen calibration.
+
+first_drift_auction_marker:
+  type: kedro_datasets.json.JSONDataset
+  filepath: data/08_reporting/drift/first_drift_auction_marker.json
+  save_args:
+    indent: 2
+
+multirec_adapted_package:
+  type: MemoryDataset
+  copy_mode: assign
+
+multirec_adapted_model_instance:
+  type: kedro_datasets.tensorflow.TensorFlowModelDataset
+  filepath: data/06_models/multirec_adapted_model/
+
+multirec_adapted_preprocessor:
+  type: kedro_datasets.pickle.PickleDataset
+  filepath: data/06_models/multirec_adapted_preprocessor.pkl
+
+multirec_adapted_training_history:
+  type: kedro_datasets.json.JSONDataset
+  filepath: data/06_models/multirec_adapted_training_history.json
+  save_args:
+    indent: 2
+
+# Adapted model's score over the full fresh 1+99 eval set. Consumed by
+# the drift_stream_adapted pipeline as the test cohort.
+multirec_fresh_predictions_adapted:
+  type: pandas.ParquetDataset
+  filepath: data/07_model_output/multirec_fresh_predictions_adapted.parquet
+
+# Adapted model's score over the held-out val 1+99 eval set. Used as the
+# SAMM Layer-2 reference for drift_stream_adapted — per Pinto et al. 2019
+# §5 + Fig. 9, the reference distribution must be re-baselined under the
+# adapted model after redeploy to avoid the model-swap confound.
+multirec_val_predictions_adapted:
+  type: pandas.ParquetDataset
+  filepath: data/08_reporting/predictions/multirec_val_predictions_adapted.parquet
+
+# Calibration JSON for the adapted run: only stepd_hr1_null is
+# re-bootstrapped against multirec_val_predictions_adapted (Conde et
+# al. 2022 Eq. 3 — the null is anchored to the reference cohort). All
+# other blocks (per_feature σ_PX, per_class σ_PXgivenY, PCA-CD,
+# build_metadata) pass through unchanged — they are model-independent
+# and anchored to the unchanged val frame + frozen text embeddings.
+feature_drift_calibration_adapted:
+  type: kedro_datasets.json.JSONDataset
+  filepath: data/08_reporting/drift/feature_drift_calibration_adapted.json
+  save_args:
+    indent: 2

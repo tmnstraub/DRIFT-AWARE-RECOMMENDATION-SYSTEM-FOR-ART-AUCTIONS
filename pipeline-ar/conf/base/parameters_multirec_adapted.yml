@@ -1,0 +1,18 @@
+# Parameters for the MultiRec adaptation pipeline.
+#
+# By default `pick_first_drift_auction` finds the earliest auction in
+# `drift_stream_timeline` whose severity is in `{data_drift,
+# prediction_drift, concept_drift}` and uses its date as the adaptation
+# cutoff (train + val + fresh strictly before that date is incorporated;
+# the drift auction and everything after it stay held out).
+#
+# Set `cutoff_iteration` to override that auto-pick — useful when you
+# want to fix the adaptation cohort to a specific N for a sweep or for
+# a presentation graph. Counts the 0-indexed `iteration` column of the
+# timeline. Leave null to use the auto-picked first-drift marker.
+
+multirec_adapted:
+  # iteration=5 -> auction #6 in 1-indexed timeline numbering. Cohort
+  # becomes train + val + fresh auctions #1-#5; auctions #6-#7 stay held
+  # out for the post-adaptation comparison.
+  cutoff_iteration: 5

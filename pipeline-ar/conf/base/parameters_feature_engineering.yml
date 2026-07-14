@@ -1,0 +1,14 @@
+feature_engineering:
+  structured:
+    recency_fill_value: -1.0
+  text_embeddings:
+    method: tfidf_svd
+    text_column: "Short Description (DE)"
+    fallback_text_column: "Short Description (EN)"
+    tfidf:
+      max_features: 5000
+      ngram_range: [1, 2]
+      min_df: 2
+    svd:
+      n_components: 128
+      random_state: 42

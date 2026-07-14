@@ -1,0 +1,35 @@
+# Catalog entries for the drift_stream pipeline.
+
+# In-session per-auction stream (list of dicts) produced by
+# partition_fresh_by_auction and consumed by iterate_auctions. Not
+# persisted — the auction-by-auction iteration runs within one Kedro
+# session.
+fresh_auction_stream:
+  type: MemoryDataset
+  copy_mode: assign
+
+# In-session state objects (orchestrator scratchpad; not persisted).
+drift_stream_reference:
+  type: MemoryDataset
+  copy_mode: assign
+
+drift_stream_state:
+  type: MemoryDataset
+  copy_mode: assign
+
+# Layer 4 — gated GBDT explanation (only meaningful when severity
+# escalates to degrade/structural; otherwise active=False).
+drift_stream_layer4:
+  type: kedro_datasets.json.JSONDataset
+  filepath: data/08_reporting/drift/drift_stream_layer4.json
+  save_args:
+    indent: 2
+
+# Persisted outputs under data/08_reporting/drift/.
+drift_stream_timeline:
+  type: pandas.ParquetDataset
+  filepath: data/08_reporting/drift/drift_stream_timeline.parquet
+
+drift_stream_summary:
+  type: kedro_datasets.yaml.YAMLDataset
+  filepath: data/08_reporting/drift/drift_stream_summary.yml

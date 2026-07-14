@@ -1,0 +1,117 @@
+drift_profiling:
+  date_column: "Auction Date"
+  # Interaction = (Sold | Inquiry | PreBid) is the end-to-end ranker target.
+  # Sold/Inquiry/PreBid drift individually is tracked via composition_drift
+  # below (mix of components conditional on Interaction=True), not as
+  # independent P(Y) labels — that would have been redundant with Interaction.
+  label_columns:
+    - "Interaction"
+
+  # Window configuration (in number of unique auction dates)
+  ref_window_dates: 8
+  test_window_dates: 3
+  step_dates: 1
+
+  alpha: 0.01
+  bh_alpha: 0.05
+
+  pca_cd:
+    n_components: 20
+    embedding_prefix: "text_emb_"
+    # Drift verdict uses the Fisher-combined p-value of per-PC KS tests,
+    # compared against the top-level `alpha` (above). No separate
+    # change_score / structural_shift threshold — those are reported as
+    # diagnostics in the timeline output.
+
+  drift_type:
+    sudden_threshold: 0.15
+    gradual_min_windows: 3
+
+  # Forward-detector calibration geometry. The forward σ_PXgivenY
+  # detector in drift_stream compares the trailing N-date val ref
+  # against a single K-auction test window — much smaller per-class
+  # test cohort than the descriptive 8-date vs 3-date sliding scan.
+  # The window-vs-window p95 from `compute_class_conditional_covariate_
+  # magnitude` is therefore not a valid alarm threshold for the
+  # forward detector. `compute_forward_class_conditional_calibration`
+  # mirrors the forward geometry over historical auctions; its p95 is
+  # the threshold drift_stream actually uses.
+  forward_geometry:
+    ref_window_dates: 8
+    test_window_auctions: 3
+
+  # Webb 2018 magnitudes (σ_PX, σ_PY, σ_PYgivenX). σ_PX uses Hellinger on
+  # 7-bin equal-frequency marginals (Webb 2018 §4); σ_PYgivenX stratifies
+  # on the Cartesian product below and drops any cell with fewer than
+  # min_cell_n rows in either window (eq. 8). Bin count of 7 selected by
+  # two-sample SNR sweep restricted to the continuous features MultiRec
+  # actually consumes (Number of Pieces, Lower/Upper Estimate Price) — see
+  # docs/BIN_COUNT_RATIONALE.md. At n_bins=5 the one-inflated Number of
+  # Pieces (p25=p50=p75=1) collapses to a single bin and emits σ_PX ≡ 0,
+  # so the n=5 setting is blind to drift on that feature; n=7 is the
+  # smallest setting that recovers it and is simultaneously the global
+  # mean-SNR maximum across the three features.
+  webb:
+    distance: hellinger          # or "total_variation"
+    n_bins: 7
+    strata_cols:
+      - "Category"
+      - "Auction Type"
+      - "Portal"
+      - "City"
+    min_cell_n: 30
+    # σ_PXgivenY (Webb 2018 eq. 9): drop interaction-type classes with
+    # fewer than min_class_n rows in either window. Lower than
+    # min_cell_n because there are only 3 classes (Sold/Inquiry/PreBid),
+    # not thousands of strata; 30 is still defensible as the variance
+    # floor on a Bernoulli rate.
+    min_class_n: 30
+
+  # Webb 2016 formal pattern classifier (eqs. 23–29). Replaces the
+  # heuristic drift_type: block above when Step 6 lands.
+  drift_type_classifier:
+    distance_metric: hellinger
+    abrupt_delta: 0.10
+    gradual_max_delta: 0.05
+    incremental_min_windows: 3
+    recurring_min_groups: 3
+
+  # Layer 3c empirical |z| null bootstrap (Conde et al. 2022, Eq. 3).
+  # Builds the per-test sorted |z| arrays under "no drift" from the val
+  # reference cohort. The forward L3c verdict reads these arrays at
+  # inference time, derives empirical p-values, and applies
+  # Holm-Bonferroni (Eq. 4) across the family at the configured FWER.
+  # B is sized from the paper Eq. 2 budget: N·log(N/γ)/ᾱ ≈ 5,133 for
+  # N=3 tests, γ=0.01, ᾱ = α_fwer/N = 0.0033 (α_fwer = 0.01).
+  # K_window_auctions matches drift_stream's K=3 sliding window so the
+  # bootstrap simulates the geometry the detector actually encounters.
+  # See docs/L3C_THRESHOLD_REVIEW.md for the derivation.
+  stepd_hr1_null:
+    enabled: true
+    K_window_auctions: 3
+    B: 5000
+    min_per_class: 30
+    seed: 42
+    round_decimals: 4
+    label_col: "Interaction"
+    score_col: "interaction_logits"
+    class_column: "Interaction Type"
+    classes: ["Sold", "Inquiry"]
+    indicator_cols_fallback: ["Sold", "Inquiry", "PreBid"]
+
+  # Composition drift on the (Sold, Inquiry, PreBid) mix conditional on
+  # Interaction=True. Tests whether the *make-up* of an interaction is
+  # shifting (e.g. fewer Sold, more PreBid) even when the marginal
+  # Interaction rate is flat — a signal the simple P(Y) χ² above misses.
+  composition_drift:
+    components: ["Sold", "Inquiry", "PreBid"]
+    interaction_column: "Interaction"
+    alpha: 0.01
+
+  exclude_columns:
+    - "Auction ID"
+    - "Item ID"
+    - "Customer ID"
+    - "Short Description (EN)"
+    - "Short Description (DE)"
+    - "OZL"

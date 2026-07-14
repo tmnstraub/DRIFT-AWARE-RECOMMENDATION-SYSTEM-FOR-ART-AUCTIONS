@@ -1,0 +1,43 @@
+# Catalog entries for the Phase-2 drift_data_prep pipeline.
+# By convention, new pipelines add their own
+# catalog_<pipeline>.yml file rather than editing catalog.yml.
+
+# 01_raw — user drops the post-cutoff fresh batch here (see README).
+fresh_hist_data:
+  type: pandas.CSVDataset
+  filepath: data/01_raw/fresh_hist_data.csv
+  save_args:
+    index: False
+
+# 02_cleaned
+fresh_cleaned:
+  type: pandas.ParquetDataset
+  filepath: data/02_cleaned/fresh_cleaned.parquet
+
+# 03_split
+hist_combined:
+  type: pandas.ParquetDataset
+  filepath: data/03_split/hist_combined.parquet
+
+# 04_feature
+fresh_features:
+  type: pandas.ParquetDataset
+  filepath: data/04_feature/fresh_features.parquet
+
+fresh_candidates:
+  type: pandas.ParquetDataset
+  filepath: data/04_feature/fresh_candidates.parquet
+
+# 05_model_input
+fresh_eval_model_input:
+  type: pandas.ParquetDataset
+  filepath: data/05_model_input/fresh_eval_model_input.parquet
+
+fresh_eval_model_input_encoded:
+  type: pandas.ParquetDataset
+  filepath: data/05_model_input/fresh_eval_model_input_encoded.parquet
+
+# 07_model_output
+multirec_fresh_predictions:
+  type: pandas.ParquetDataset
+  filepath: data/07_model_output/multirec_fresh_predictions.parquet

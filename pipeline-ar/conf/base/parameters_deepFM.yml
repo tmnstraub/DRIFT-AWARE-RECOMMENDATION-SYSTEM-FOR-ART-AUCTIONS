@@ -1,0 +1,72 @@
+deepFM:
+  label_column: "Interaction"
+  categorical_columns:
+    # Item ID and Auction ID dropped: each appears ~once in our data, so their
+    # FM latents get ~1 gradient update — pure noise + millions of unused params.
+    # They survive in val_predictions (used as group keys by evaluate_ranking)
+    # because the eval DataFrame keeps all columns; only the model stops seeing them.
+    - "Customer ID"
+    - "Category"
+    - "Auction Type"
+    - "ozl_region"
+    - "City"
+    - "Country"
+    - "Portal"
+    - "user_top_category"
+  numeric_columns:
+    - "user_prev_interaction_count"
+    - "user_prev_sold_count"
+    - "user_days_since_last_interaction"
+    - "estimate_midpoint"
+    - "estimate_spread"
+    - "Lower Estimate Price"
+    - "Number of Pieces"
+    - "dimensions_volume"
+    - "user_prev_inquiry_count"
+    - "user_prev_prebid_count"
+    - "user_prev_positive_events"
+    - "user_days_since_first_interaction"
+    - "user_interaction_rate"
+    - "estimate_relative_spread"
+    - "auction_lot_count"
+  text_reduction:
+    prefix: "text_emb_"
+    n_components: 16
+    random_state: 42
+  fill_numeric: 0.0
+  training:
+    use_fm: true
+    use_deep: true
+    # head_mode: "concat" = legacy [1st, 2nd, deep] -> dense -> sigmoid;
+    # "additive" = paper Eq. 1 sigmoid(y_FM + y_DNN) with weight-1 FM edges.
+    head_mode: "additive"
+    embedding_size: 24
+    deep_layers:
+      - 128
+      - 128
+    dropout_fm:
+      - 0.8
+      - 0.8
+    dropout_deep: [0.5, 0.5, 0.5]
+    activation: "relu"
+    epoch: 30
+    batch_size: 1024
+    learning_rate: 0.002
+    optimizer_type: "adam"
+    batch_norm: 0
+    batch_norm_decay: 0.995
+    verbose: 1
+    random_seed: 42
+    loss_type: "logloss"
+    l2_reg: 0.0005
+    use_gpu_if_available: true
+    diagnose_nans: false
+    early_stopping: true
+    early_stopping_patience: 7
+  evaluation:
+    top_k: 3
+  mlflow:
+    enabled: true
+    tracking_uri:
+    experiment_name: "art_recommender_deepfm"
+    run_name_prefix: "deepfm"

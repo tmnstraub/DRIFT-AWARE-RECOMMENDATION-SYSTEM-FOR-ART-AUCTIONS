@@ -1,0 +1,10 @@
+# This is a boilerplate parameters config generated for pipeline 'split'
+# using Kedro 1.0.0.
+#
+# Documentation for this file format can be found in "Parameters"
+# Link: https://docs.kedro.org/en/1.0.0/configuration/parameters.html
+
+split:
+  date_column: "Auction Date"
+  train_ratio: 0.8
+

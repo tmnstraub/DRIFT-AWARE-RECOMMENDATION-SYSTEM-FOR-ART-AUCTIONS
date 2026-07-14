@@ -1,0 +1,52 @@
+model_input:
+  use_candidates: true
+  labels:
+    interaction: "Interaction"
+    sold: "Sold"
+    inquiry: "Inquiry"
+    prebid: "PreBid"
+  drop_duplicates: true
+  user_base_columns: ["City", "Country", "Portal"]
+  item_base_columns:
+    - "Auction Type"
+    - "Auction Date"
+    - "Telephone Bids"
+    - "Number of Bids"
+    - "Number of Winning Bids"
+    - "First Interaction"
+    - "Category"
+    - "OZL"
+    - "Dimensions"
+    - "Number of Pieces"
+    - "Lower Estimate Price"
+    - "Upper Estimate Price"
+    - "Hammer Price"
+  fill_values:
+    numeric: 0.0
+    categorical: "Unknown"
+    boolean_columns:
+      - "has_hammer_price"
+      - "Sold"
+      - "Inquiry"
+      - "PreBid"
+      - "Interaction"
+      - "First Interaction"
+      - "Telephone Bids"
+  categorical_columns:
+    - "Auction Type"
+    - "Category"
+    - "Portal"
+    - "City"
+    - "Country"
+    - "candidate_sources"
+    - "ozl_region"
+  encoding_missing_token: "__MISSING__"
+  negative_sampling:
+    enabled: true
+    per_positive: 3
+    seed: 42
+    max_candidates: 99
+  eval_sampling:
+    neg_per_pos: 99
+    seed: 999
+    output_dir: "data/05_model_input"

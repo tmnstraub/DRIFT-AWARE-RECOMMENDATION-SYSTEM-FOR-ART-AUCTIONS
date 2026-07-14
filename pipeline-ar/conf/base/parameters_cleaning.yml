@@ -1,0 +1,29 @@
+cleaning:
+  drop_duplicates: true
+  removal:
+    remove_test_auctions: true
+    test_auction_types:
+      - "Test"
+      - "Testauktion"
+    remove_zero_sold_auctions: true
+    omitted_lot_pattern: "ENTFÄLLT"
+    omitted_lot_regex: true
+    remove_inhouse_interactions: true
+    require_city_for_interaction: true
+    remove_rows_without_customer: true
+  estimates:
+    drop_nan_lower: true
+    upper_from_lower_factor: 1.1
+    zero_lower_replacement: 20
+  datetime:
+    convert: true
+    column: "Auction Date"
+  fill_values:
+    ozl: "Unknown"
+    dimensions: "Unknown"
+    short_description_default: "Unknown"
+    portal_for_interaction: "None"
+  type_conversion:
+    customer_id: "Int64"
+    number_of_bids: "Int64"
+    number_of_winning_bids: "Int64"

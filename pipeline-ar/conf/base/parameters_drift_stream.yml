@@ -1,0 +1,18 @@
+# Parameters for the auction-by-auction layered drift detector.
+# Most layer-level knobs (Webb bin count, layer1 thresholds, SAMM bin
+# method, ADWIN delta, STEPD threshold, etc.) come from
+# `parameters_drift_detection.yml::drift_detection` — drift_stream
+# reuses them so the layered helpers see the same calibration as the
+# legacy batch detector.
+#
+# This file only adds streaming-specific knobs.
+
+drift_stream:
+  # Sliding-window size for Layer-1a (per-feature σ_PX) and Layer-1b
+  # (PCA-CD on text embeddings). K=3 matches the profiling pipeline's
+  # `t_dates=3` test-window size so the calibration's per-feature
+  # p95/p99 thresholds are directly comparable to the per-window σ_PX
+  # the detector measures. Layers 1a/1b only fire from auction #K
+  # onwards (sliding by 1 each new auction). Per-auction signals
+  # (Layer 0, 1c, 2) fire from auction #1.
+  window_size_K: 3

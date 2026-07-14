@@ -1,0 +1,30 @@
+# DSSM pipeline datasets
+dssm_training_package:
+  type: MemoryDataset
+  copy_mode: assign
+
+dssm_model_artifact:
+  type: MemoryDataset
+  copy_mode: assign
+
+dssm_training_history:
+  type: kedro_datasets.json.JSONDataset
+  filepath: data/08_reporting/metrics/dssm_training_history.json
+  save_args:
+    indent: 2
+
+dssm_val_predictions:
+  type: pandas.ParquetDataset
+  filepath: data/08_reporting/predictions/dssm_val_predictions.parquet
+
+dssm_metrics:
+  type: kedro_datasets.json.JSONDataset
+  filepath: data/08_reporting/metrics/dssm_metrics.json
+  save_args:
+    indent: 2
+
+dssm_mlflow_info:
+  type: kedro_datasets.json.JSONDataset
+  filepath: data/08_reporting/metrics/dssm_mlflow_info.json
+  save_args:
+    indent: 2

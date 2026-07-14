@@ -1,0 +1,310 @@
+
+#01_raw
+hist_data:
+  type: pandas.CSVDataset
+  filepath: data/01_raw/hist_data.csv
+
+# Schemas
+cleaned_hist_data_schema:
+  type: kedro_datasets.yaml.YAMLDataset
+  filepath: conf/base/expectations/cleaned_hist_data_schema.yml
+final_features_schema:
+  type: kedro_datasets.yaml.YAMLDataset
+  filepath: conf/base/expectations/final_features_schema.yml
+
+#02_cleaned
+cleaned_hist_data:
+  type: pandas.ParquetDataset
+  filepath: data/02_cleaned/cleaned_hist_data.parquet
+
+#03_primary
+train:
+  type: pandas.ParquetDataset
+  filepath: data/03_split/train.parquet
+
+val:
+  type: pandas.ParquetDataset
+  filepath: data/03_split/val.parquet
+
+#04_feature
+train_structured_features:
+  type: MemoryDataset
+
+val_structured_features:
+  type: MemoryDataset
+
+train_features:
+  type: pandas.ParquetDataset
+  filepath: data/04_feature/train_features.parquet
+
+val_features:
+  type: pandas.ParquetDataset
+  filepath: data/04_feature/val_features.parquet
+
+feature_metadata:
+  type: kedro_datasets.json.JSONDataset
+  filepath: data/08_reporting/metadata/feature_metadata.json
+  save_args:
+    indent: 2
+
+text_embedding_model:
+  type: kedro_datasets.pickle.PickleDataset
+  filepath: data/04_feature/text_embedding_model.pkl
+
+candidate_resources:
+  type: kedro_datasets.pickle.PickleDataset
+  filepath: data/04_feature/candidate_resources.pkl
+
+candidate_resources_metadata:
+  type: kedro_datasets.json.JSONDataset
+  filepath: data/08_reporting/metadata/candidate_resources_metadata.json
+  save_args:
+    indent: 2
+
+train_candidates:
+  type: pandas.ParquetDataset
+  filepath: data/04_feature/train_candidates.parquet
+
+val_candidates:
+  type: pandas.ParquetDataset
+  filepath: data/04_feature/val_candidates.parquet
+
+train_candidates_metadata:
+  type: kedro_datasets.json.JSONDataset
+  filepath: data/08_reporting/metadata/train_candidates_metadata.json
+  save_args:
+    indent: 2
+
+val_candidates_metadata:
+  type: kedro_datasets.json.JSONDataset
+  filepath: data/08_reporting/metadata/val_candidates_metadata.json
+  save_args:
+    indent: 2
+
+#05_model_input
+train_model_input:
+  type: pandas.ParquetDataset
+  filepath: data/05_model_input/train_model_input.parquet
+
+val_model_input:
+  type: pandas.ParquetDataset
+  filepath: data/05_model_input/val_model_input.parquet
+
+val_eval_model_input:
+  type: pandas.ParquetDataset
+  filepath: data/05_model_input/val_eval_model_input.parquet
+
+val_eval_model_input_encoded:
+  type: pandas.ParquetDataset
+  filepath: data/05_model_input/val_eval_model_input_encoded.parquet
+
+model_input_metadata:
+  type: kedro_datasets.json.JSONDataset
+  filepath: data/08_reporting/metadata/model_input_metadata.json
+  save_args:
+    indent: 2
+train_model_input_encoded:
+  type: pandas.ParquetDataset
+  filepath: data/05_model_input/train_model_input_encoded.parquet
+
+val_model_input_encoded:
+  type: pandas.ParquetDataset
+  filepath: data/05_model_input/val_model_input_encoded.parquet
+
+model_input_encoders:
+  type: kedro_datasets.pickle.PickleDataset
+  filepath: data/05_model_input/model_input_encoders.pkl
+
+# Gridsearch outputs (per-model). Run with `kedro run --pipeline gridsearch_<model>`.
+gridsearch_multirec_best_model:
+  type: pickle.PickleDataset
+  filepath: data/06_models/gridsearch/multirec_best_model.pkl
+gridsearch_multirec_best_metrics:
+  type: kedro_datasets.json.JSONDataset
+  filepath: data/08_reporting/metrics/gridsearch/multirec_best_metrics.json
+  save_args:
+    indent: 2
+gridsearch_multirec_results:
+  type: pandas.ParquetDataset
+  filepath: data/08_reporting/metrics/gridsearch/multirec_results.parquet
+
+gridsearch_aaneumf_best_model:
+  type: pickle.PickleDataset
+  filepath: data/06_models/gridsearch/aaneumf_best_model.pkl
+gridsearch_aaneumf_best_metrics:
+  type: kedro_datasets.json.JSONDataset
+  filepath: data/08_reporting/metrics/gridsearch/aaneumf_best_metrics.json
+  save_args:
+    indent: 2
+gridsearch_aaneumf_results:
+  type: pandas.ParquetDataset
+  filepath: data/08_reporting/metrics/gridsearch/aaneumf_results.parquet
+
+gridsearch_dssm_best_model:
+  type: pickle.PickleDataset
+  filepath: data/06_models/gridsearch/dssm_best_model.pkl
+gridsearch_dssm_best_metrics:
+  type: kedro_datasets.json.JSONDataset
+  filepath: data/08_reporting/metrics/gridsearch/dssm_best_metrics.json
+  save_args:
+    indent: 2
+gridsearch_dssm_results:
+  type: pandas.ParquetDataset
+  filepath: data/08_reporting/metrics/gridsearch/dssm_results.parquet
+
+gridsearch_deepfm_best_model:
+  type: pickle.PickleDataset
+  filepath: data/06_models/gridsearch/deepfm_best_model.pkl
+gridsearch_deepfm_best_metrics:
+  type: kedro_datasets.json.JSONDataset
+  filepath: data/08_reporting/metrics/gridsearch/deepfm_best_metrics.json
+  save_args:
+    indent: 2
+gridsearch_deepfm_results:
+  type: pandas.ParquetDataset
+  filepath: data/08_reporting/metrics/gridsearch/deepfm_results.parquet
+
+# Per-model comparison-table outputs (one node writes per model run).
+model_comparison_results_multirec:
+  type: pandas.CSVDataset
+  filepath: data/08_reporting/metrics/model_comparison_results.csv
+  save_args:
+    index: False
+model_comparison_results_aaneumf:
+  type: pandas.CSVDataset
+  filepath: data/08_reporting/metrics/model_comparison_results.csv
+  save_args:
+    index: False
+model_comparison_results_dssm:
+  type: pandas.CSVDataset
+  filepath: data/08_reporting/metrics/model_comparison_results.csv
+  save_args:
+    index: False
+model_comparison_results_deepfm:
+  type: pandas.CSVDataset
+  filepath: data/08_reporting/metrics/model_comparison_results.csv
+  save_args:
+    index: False
+model_comparison_results_existing:
+  type: pandas.CSVDataset
+  filepath: data/08_reporting/metrics/model_comparison_results.csv
+  save_args:
+    index: False
+
+#06_model_training
+
+# DeepFM
+deepfm_train_reduced:
+  type: pandas.ParquetDataset
+  filepath: data/05_model_input/deepfm_train_reduced.parquet
+deepfm_val_reduced:
+  type: pandas.ParquetDataset
+  filepath: data/05_model_input/deepfm_val_reduced.parquet
+deepfm_text_reducer:
+  type: pickle.PickleDataset
+  filepath: data/04_feature/deepfm_text_reducer.pkl
+deepfm_train_data:
+  type: pickle.PickleDataset
+  filepath: data/05_model_input/deepfm_train_data.pkl
+deepfm_val_data:
+  type: pickle.PickleDataset
+  filepath: data/05_model_input/deepfm_val_data.pkl
+deepfm_feature_mapping:
+  type: pickle.PickleDataset
+  filepath: data/08_reporting/metadata/deepfm_feature_mapping.pkl
+deepfm_model_artifact:
+  type: MemoryDataset
+  copy_mode: assign
+deepfm_training_history:
+  type: kedro_datasets.json.JSONDataset
+  filepath: data/08_reporting/metrics/deepfm_training_history.json
+deepfm_val_predictions:
+  type: pandas.ParquetDataset
+  filepath: data/08_reporting/predictions/deepfm_val_predictions.parquet
+deepfm_metrics:
+  type: kedro_datasets.json.JSONDataset
+  filepath: data/08_reporting/metrics/deepfm_metrics.json
+deepfm_mlflow_info:
+  type: kedro_datasets.json.JSONDataset
+  filepath: data/08_reporting/metrics/deepfm_mlflow_info.json
+
+# AANeuMF
+aaneumf_model_artifact:
+  type: MemoryDataset
+  copy_mode: assign
+aaneumf_training_history:
+  type: kedro_datasets.json.JSONDataset
+  filepath: data/08_reporting/metrics/aaneumf_training_history.json
+  save_args:
+    indent: 2
+aaneumf_val_predictions:
+  type: pandas.ParquetDataset
+  filepath: data/08_reporting/predictions/aaneumf_val_predictions.parquet
+aaneumf_metrics:
+  type: kedro_datasets.json.JSONDataset
+  filepath: data/08_reporting/metrics/aaneumf_metrics.json
+  save_args:
+    indent: 2
+aaneumf_mlflow_info:
+  type: kedro_datasets.json.JSONDataset
+  filepath: data/08_reporting/metrics/aaneumf_mlflow_info.json
+  save_args:
+    indent: 2
+
+# MultiRec
+multirec_model_instance:
+  type: kedro_datasets.tensorflow.TensorFlowModelDataset
+  filepath: data/06_models/multirec_model/
+
+multirec_preprocessor:
+  type: kedro_datasets.pickle.PickleDataset
+  filepath: data/06_models/multirec_preprocessor.pkl
+
+multirec_val_df_cached:
+  type: pandas.ParquetDataset
+  filepath: data/06_models/multirec_val_df_cached.parquet
+
+multirec_model_artifact:
+  type: MemoryDataset
+  copy_mode: assign
+multirec_training_history:
+  type: kedro_datasets.json.JSONDataset
+  filepath: data/08_reporting/metrics/multirec_training_history.json
+  save_args:
+    indent: 2
+multirec_val_predictions:
+  type: pandas.ParquetDataset
+  filepath: data/08_reporting/predictions/multirec_val_predictions.parquet
+multirec_metrics:
+  type: kedro_datasets.json.JSONDataset
+  filepath: data/08_reporting/metrics/multirec_metrics.json
+  save_args:
+    indent: 2
+multirec_mlflow_info:
+  type: kedro_datasets.json.JSONDataset
+  filepath: data/08_reporting/metrics/multirec_mlflow_info.json
+  save_args:
+    indent: 2
+
+
+
+#06_model
+
+#07_model_output
+
+#08_reporting
+cleaned_hist_gx_results:
+  type: pandas.CSVDataset
+  filepath: data/08_reporting/gx/cleaned_hist_gx_results.csv
+  save_args:
+    index: False
+train_features_gx_results:
+  type: pandas.CSVDataset
+  filepath: data/08_reporting/gx/train_features_gx_results.csv
+  save_args:
+    index: False
+val_features_gx_results:
+  type: pandas.CSVDataset
+  filepath: data/08_reporting/gx/val_features_gx_results.csv
+  save_args:
+    index: False

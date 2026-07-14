@@ -1,0 +1,24 @@
+# Catalog entries for the multirec_production pipeline.
+# This pipeline trains MultiRec on train+val combined to produce a
+# *production* model used by drift_data_prep to score fresh auctions.
+# The original `multirec_model_instance` / `multirec_preprocessor` and
+# the resulting `multirec_val_predictions.parquet` are intentionally
+# preserved as the leak-free reference cohort for drift_stream.
+
+multirec_production_package:
+  type: MemoryDataset
+  copy_mode: assign
+
+multirec_production_model_instance:
+  type: kedro_datasets.tensorflow.TensorFlowModelDataset
+  filepath: data/06_models/multirec_production_model/
+
+multirec_production_preprocessor:
+  type: kedro_datasets.pickle.PickleDataset
+  filepath: data/06_models/multirec_production_preprocessor.pkl
+
+multirec_production_training_history:
+  type: kedro_datasets.json.JSONDataset
+  filepath: data/06_models/multirec_production_training_history.json
+  save_args:
+    indent: 2

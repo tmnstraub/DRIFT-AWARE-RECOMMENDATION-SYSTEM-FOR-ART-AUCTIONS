@@ -1,0 +1,39 @@
+cleaned_auction_lots_schema:
+  expectation_suite_name: cleaned_auction_lots_schema
+  order_enforced: true
+  columns:
+    - name: Auction ID
+      dtype: Int64
+      nullable: false
+      range: {min: 0, max: null}
+    - name: Item ID
+      dtype: Int64
+      nullable: false
+      range: {min: 0, max: null}
+    - name: Category
+      dtype: object
+      nullable: false
+    - name: OZL
+      dtype: object
+      nullable: true
+    - name: Dimensions
+      dtype: object
+      nullable: true
+    - name: Number of Pieces
+      dtype: float64
+      nullable: true
+      range: {min: 0, max: null}
+    - name: Short Description (DE)
+      dtype: object
+      nullable: true
+    - name: Short Description (EN)
+      dtype: object
+      nullable: true
+    - name: Lower Estimate Price
+      dtype: float64
+      nullable: true
+      range: {min: 0, max: null}
+    - name: Upper Estimate Price
+      dtype: float64
+      nullable: true
+      range: {min: 0, max: null}

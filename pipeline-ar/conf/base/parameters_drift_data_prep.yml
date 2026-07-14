@@ -1,0 +1,9 @@
+# Parameters for the Phase-2 drift_data_prep pipeline.
+
+drift_data_prep:
+  # Negative-sampling config for the fresh 1+99 eval set. Distinct seed
+  # from training (999) so the fresh negatives are drawn from a different
+  # RNG stream.
+  eval_sampling:
+    neg_per_pos: 99
+    seed: 1999

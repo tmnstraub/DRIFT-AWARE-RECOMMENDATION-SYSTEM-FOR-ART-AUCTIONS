@@ -1,0 +1,20 @@
+all_users_schema:
+  expectation_suite_name: all_users_schema
+  order_enforced: true
+  columns:
+    - name: Customer ID
+      dtype: int64
+      nullable: false
+      range: {min: 0, max: null}
+    - name: City
+      dtype: object
+      nullable: true
+    - name: Country
+      dtype: object
+      nullable: true
+    - name: Email
+      dtype: object
+      nullable: false
+    - name: Interacted
+      dtype: bool
+      nullable: false

@@ -1,0 +1,102 @@
+dssm:
+  label_column: "Interaction"
+  id_columns:
+    user: "Customer ID"
+    item: "Item ID"
+    auction: "Auction ID"
+  user_attribute_columns: "__AUTO__"
+  item_attribute_columns: "__AUTO__"
+  user_base_columns: ["City", "Country", "Portal"]
+  item_base_columns:
+    - "Auction Type"
+    - "Auction Date"
+    - "Category"
+    - "Number of Pieces"
+    - "Lower Estimate Price"
+    - "Upper Estimate Price"
+  text_embedding_prefix: "text_emb_"
+  categorical_columns:
+    - "Auction Type"
+    - "Category"
+    - "Portal"
+    - "City"
+    - "Country"
+    - "ozl_region"
+    - "user_top_category"
+  exclude_columns:
+    - "category_score"
+    - "covisitation_score"
+    - "content_score"
+    - "combined_score"
+    - "has_hammer_price"
+    - "Hammer Price"
+    - "Number of Bids"
+    - "Number of Winning Bids"
+    - "Telephone Bids"
+    - "First Interaction"
+  missing_token: "__MISSING__"
+  fill_numeric: 0.0
+  text_reduction:
+    # Empirically best: legacy DSSM-only PCA path (16-dim reduction). The
+    # paper-faithful text sub-network branch (enabled: false + Dense(64,tanh)
+    # -> Dense(32,tanh)) regressed HR@3 by -0.0036 — likely because lot
+    # descriptions are short and structured, so the extra 128-dim text
+    # branch adds parameters without much additional signal beyond what
+    # category/price already give. Sub-network code remains gated below
+    # for HP step (e.g. trying smaller sub-network or partial routing).
+    enabled: true
+    prefix: "text_emb_"
+    n_components: 64
+    random_state: 42
+  negative_sampling:
+    # source: in_batch | random_corpus | mixed
+    #   in_batch:      no resampling; rely on candidate-set rows in train_df.
+    #                  group_size is auto-detected from data. (Default — best
+    #                  empirically: random_corpus / mixed sampling regressed
+    #                  HR@3 by -0.010 because train negatives become much
+    #                  easier than the 99 candidate-set negatives at eval time.)
+    #   random_corpus: paper-faithful uniform random from full train corpus.
+    #   mixed:         half same-auction + half random corpus.
+    source: "in_batch"
+    num_negatives: 0
+    random_state: 42
+  loss:
+    type: "softmax"
+    # group_size is forced to num_negatives+1 when source != in_batch.
+    # Only the in_batch fallback honors this value (null = auto-detect).
+    group_size:
+  model:
+    embedding_dim: 256
+    user_hidden_dims:
+      - 128
+    item_hidden_dims:
+      - 128
+    activation: "tanh"
+    dropout: 0.0
+    l2_reg: 1.0e-6
+    gamma: 10.0
+    categorical_embedding_dim: 16
+    use_user_id_embedding: true
+    use_item_id_embedding: false
+  training:
+    batch_size: 2048
+    epochs: 50
+    learning_rate: 0.0005
+    early_stopping:
+      enabled: true
+      patience: 10
+      min_delta: 0.0
+      # `monitor: auto` lets nodes.py pick val_auc (BCE loss) or
+      # val_group_acc (softmax loss). Both are 'max' mode and
+      # correlate with HR@K better than val_loss.
+      monitor: auto
+      mode: max
+    verbose: 0
+    seed: 42
+  evaluation:
+    top_k: 3
+  mlflow:
+    enabled: true
+    tracking_uri:
+    experiment_name: "art_recommender_dssm"
+    run_name_prefix: "dssm"

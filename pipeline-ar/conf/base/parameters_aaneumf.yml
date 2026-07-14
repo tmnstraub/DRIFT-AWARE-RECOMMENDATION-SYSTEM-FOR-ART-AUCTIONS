@@ -1,0 +1,91 @@
+aaneumf:
+  label_column: "Interaction"
+  id_columns:
+    user: "Customer ID"
+    item: "Item ID"
+    auction: "Auction ID"
+  user_attribute_columns: "__AUTO__"
+  item_attribute_columns: "__AUTO__"
+  user_base_columns: ["City", "Country", "Portal"]
+  item_base_columns:
+    - "Auction Type"
+    - "Auction Date"
+    - "Category"
+    - "Number of Pieces"
+    - "Lower Estimate Price"
+    - "Upper Estimate Price"
+  text_embedding_prefix: "text_emb_"
+  categorical_columns:
+    - "Auction Type"
+    - "Category"
+    - "Portal"
+    - "City"
+    - "Country"
+    - "ozl_region"
+    - "user_top_category"
+  exclude_columns:
+    - "Telephone Bids"
+    - "Number of Bids"
+    - "Number of Winning Bids"
+    - "First Interaction"
+    - "Hammer Price"
+    - "has_hammer_price"
+  missing_token: "__MISSING__"
+  fill_numeric: 0.0
+  text_reduction:
+    enabled: false
+    prefix: "text_emb_"
+    n_components: 16
+    random_state: 42
+  model:
+    gmf_dim: 32
+    mlp_dim: 32
+    mlp_layers: [64, 32, 16]
+    dropout: 0.2
+    categorical_embedding_dim: 8
+    l2_reg: 1.0e-6
+    use_user_id_embedding: true
+    use_item_id_embedding: false
+    use_attribute_attention: false
+    attention:
+      attn_dim: 16
+      hidden_dim: 16
+      dropout: 0.1
+      apply_to_gmf: true
+      apply_to_mlp: true
+  training:
+    batch_size: 512
+    epochs: 50
+    learning_rate: 1.0e-3
+    use_dynamic_negatives: true
+    dynamic_negatives:
+      ratio: 8
+      seed: 42
+      mode: hard
+      hard_refresh_every: 1
+      hard_temperature: 1.0
+    use_pretraining: true
+    pretraining:
+      pretrain_epochs: 15
+      finetune_epochs: 35
+      finetune_lr: 0.0005
+      finetune_momentum: 0.9
+    early_stopping:
+      enabled: true
+      patience: 5
+      min_delta: 0.0
+      monitor: val_auc
+      mode: max
+    lr_scheduler:
+      enabled: true
+      factor: 0.5
+      patience: 2
+      min_lr: 1.0e-6
+    verbose: 0
+  evaluation:
+    top_k: 3
+  mlflow:
+    enabled: true
+    tracking_uri:
+    experiment_name: "art_recommender_aaneumf"
+    run_name_prefix: "aaneumf"

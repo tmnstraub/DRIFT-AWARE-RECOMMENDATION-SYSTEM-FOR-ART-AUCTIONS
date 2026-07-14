@@ -1,0 +1,91 @@
+multirec:
+  id_columns:
+    user: "Customer ID"
+    item: "Item ID"
+    auction: "Auction ID"
+  # Ranking label used at evaluation time (singular). Authoritative for
+  # evaluate_multirec_model and gridsearch metrics. Distinct from
+  # `label_columns` (plural) below, which lists per-relation training labels
+  # used by preprocessing to exclude target columns from features.
+  label_column: "Interaction"
+  user_attribute_columns: "__AUTO__"
+  item_attribute_columns: "__AUTO__"
+  user_base_columns: ["City", "Country", "Portal"]
+  item_base_columns:
+    - "Auction Type"
+    - "Auction Date"
+    - "Category"
+    - "Number of Pieces"
+    - "Lower Estimate Price"
+    - "Upper Estimate Price"
+  text_embedding_prefix: "text_emb_"
+  categorical_columns:
+    - "Auction Type"
+    - "Category"
+    - "Portal"
+    - "City"
+    - "Country"
+    - "ozl_region"
+    - "user_top_category"
+  exclude_columns:
+    - "has_hammer_price"
+  missing_token: "__MISSING__"
+  fill_numeric: 0.0
+  relations:
+    purchase:
+      label: "Sold"
+    inquiry:
+      label: "Inquiry"
+    price:
+      label: "Hammer Price"
+      log1p: true
+    weights:
+      purchase: 1.0
+      inquiry: 0.5
+      price: 1.0e-4
+  # Per-relation training-label columns (plural). Consumed by
+  # multirec_preprocessing to exclude target columns from the feature set.
+  # NOT used for ranking — see `label_column` (singular) above.
+  label_columns:
+    purchase: "Sold"
+    inquiry: "Inquiry"
+    price: "Hammer Price"
+
+  sampling:
+    neg_per_pos: 2
+  model:
+    embedding_dim: 192
+    user_hidden_dims: [192]
+    item_hidden_dims: [192]
+    dropout: 0.1
+    activation: "leaky_relu"
+    categorical_embedding_dim: 8
+    l2_reg: 1.0e-6
+    use_user_id_embedding: true
+    purchase_head:
+      type: "dot"
+    inquiry_head:
+      type: "mlp"
+      hidden_dims: [5]
+    price_head:
+      type: "mlp"
+      hidden_dims: [5]
+  training:
+    seed: 42
+    batch_size: 2048
+    epochs: 100
+    steps_per_epoch: 200
+    learning_rate: 1.0e-3
+    weight_decay: 0.0
+    validation_batch_size: 2048
+  early_stopping:
+    enabled: false
+    patience: 5
+    min_delta: 1.0e-6
+  evaluation:
+    top_k: 3
+  mlflow:
+    enabled: true
+    tracking_uri:
+    experiment_name: "art_recommender_multirec"
+    run_name_prefix: "multirec"

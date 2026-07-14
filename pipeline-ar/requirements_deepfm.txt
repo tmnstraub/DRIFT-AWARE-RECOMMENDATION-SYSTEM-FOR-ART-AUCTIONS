@@ -1,0 +1,24 @@
+# Minimal stack for DeepFM-only runs (Mac, TF 2.13 compatible)
+
+# Core numerics
+typing_extensions==4.5.0
+numpy==1.24.3
+pandas==2.3.3
+scikit-learn==1.5.2
+pyarrow==12.0.1
+
+# Kedro basics
+kedro==1.0.0
+kedro-datasets==8.1.0
+fsspec==2023.12.2
+neo4j==6.0.2
+
+# TensorFlow macOS + deps (keep these pins to allow typing_extensions 4.5)
+tensorflow-macos==2.13.0
+tensorflow-metal==1.0.0
+keras==2.13.1
+protobuf==4.25.8
+tensorboard==2.13.0
+gast==0.4.0
+ml_dtypes==0.2.0
+h5py==3.8.0

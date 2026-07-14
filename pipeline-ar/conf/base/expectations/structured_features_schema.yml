@@ -1,0 +1,140 @@
+structured_features_schema:
+  expectation_suite_name: structured_features_schema
+  order_enforced: true
+  columns:
+    - name: Auction ID
+      dtype: int64
+      nullable: false
+      range: {min: 0, max: null}
+    - name: Auction Type
+      dtype: object
+      nullable: false
+    - name: Auction Date
+      dtype: Timestamp
+      nullable: false
+    - name: Item ID
+      dtype: object
+      nullable: false
+    - name: Customer ID
+      dtype: int64
+      nullable: true
+      range: {min: 0, max: null}
+    - name: City
+      dtype: object
+      nullable: true
+    - name: Country
+      dtype: object
+      nullable: true
+    - name: Portal
+      dtype: object
+      nullable: true
+    - name: Telephone Bids
+      dtype: bool
+      nullable: false
+      value_set: [true, false]
+    - name: Number of Bids
+      dtype: int64
+      nullable: true
+      range: {min: 0, max: null}
+    - name: Number of Winning Bids
+      dtype: int64
+      nullable: true
+      range: {min: 0, max: null}
+    - name: First Interaction
+      dtype: bool
+      nullable: false
+      value_set: [true, false]
+    - name: Category
+      dtype: object
+      nullable: false
+    - name: Number of Pieces
+      dtype: int64
+      nullable: false
+      range: {min: 0, max: null}
+    - name: Short Description (DE)
+      dtype: object
+      nullable: false
+    - name: Short Description (EN)
+      dtype: object
+      nullable: false
+    - name: Lower Estimate Price
+      dtype: float64
+      nullable: false
+      range: {min: 0, max: null}
+    - name: Upper Estimate Price
+      dtype: float64
+      nullable: false
+      range: {min: 0, max: null}
+    - name: Hammer Price
+      dtype: float64
+      nullable: true
+      range: {min: 0, max: null}
+    - name: Sold
+      dtype: bool
+      nullable: false
+      value_set: [true, false]
+    - name: Inquiry
+      dtype: bool
+      nullable: false
+      value_set: [true, false]
+    - name: PreBid
+      dtype: bool
+      nullable: false
+      value_set: [true, false]
+    - name: user_prev_interaction_count
+      dtype: float64
+      nullable: true
+    - name: user_prev_sold_count
+      dtype: float64
+      nullable: true
+    - name: user_prev_inquiry_count
+      dtype: float64
+      nullable: true
+    - name: user_prev_prebid_count
+      dtype: float64
+      nullable: true
+    - name: user_prev_positive_events
+      dtype: float64
+      nullable: true
+    - name: user_days_since_last_interaction
+      dtype: float64
+      nullable: true
+    - name: user_days_since_first_interaction
+      dtype: float64
+      nullable: true
+    - name: user_interaction_rate
+      dtype: float64
+      nullable: true
+    - name: user_top_category
+      dtype: object
+      nullable: true
+    - name: auction_lot_count
+      dtype: float64
+      nullable: true
+    - name: estimate_midpoint
+      dtype: float64
+      nullable: true
+    - name: estimate_spread
+      dtype: float64
+      nullable: true
+    - name: estimate_relative_spread
+      dtype: float64
+      nullable: true
+    - name: has_hammer_price
+      dtype: bool
+      nullable: false
+    - name: ozl_year
+      dtype: float64
+      nullable: true
+    - name: ozl_century
+      dtype: float64
+      nullable: true
+    - name: ozl_region
+      dtype: object
+      nullable: true
+    - name: dimensions_value_count
+      dtype: float64
+      nullable: true
+    - name: dimensions_volume
+      dtype: float64
+      nullable: true

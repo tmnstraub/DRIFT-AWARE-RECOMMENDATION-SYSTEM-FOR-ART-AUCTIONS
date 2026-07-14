@@ -1,0 +1,524 @@
+final_features_schema:
+  expectation_suite_name: final_features_schema
+  order_enforced: true
+  columns:
+    - name: Auction ID
+      dtype: int64
+      nullable: false
+      range: {min: 0, max: null}
+    - name: Auction Type
+      dtype: object
+      nullable: false
+    - name: Auction Date
+      dtype: Timestamp
+      nullable: false
+    - name: Item ID
+      dtype: object
+      nullable: false
+    - name: Customer ID
+      dtype: int64
+      nullable: true
+      range: {min: 0, max: null}
+    - name: City
+      dtype: object
+      nullable: true
+    - name: Country
+      dtype: object
+      nullable: true
+    - name: Portal
+      dtype: object
+      nullable: true
+    - name: Telephone Bids
+      dtype: bool
+      nullable: false
+      value_set: [true, false]
+    - name: Number of Bids
+      dtype: int64
+      nullable: true
+      range: {min: 0, max: null}
+    - name: Number of Winning Bids
+      dtype: int64
+      nullable: true
+      range: {min: 0, max: null}
+    - name: First Interaction
+      dtype: bool
+      nullable: false
+      value_set: [true, false]
+    - name: Category
+      dtype: object
+      nullable: false
+    - name: Number of Pieces
+      dtype: int64
+      nullable: false
+      range: {min: 0, max: null}
+    - name: Short Description (DE)
+      dtype: object
+      nullable: false
+    - name: Short Description (EN)
+      dtype: object
+      nullable: false
+    - name: Lower Estimate Price
+      dtype: float64
+      nullable: false
+      range: {min: 0, max: null}
+    - name: Upper Estimate Price
+      dtype: float64
+      nullable: false
+      range: {min: 0, max: null}
+    - name: Hammer Price
+      dtype: float64
+      nullable: true
+      range: {min: 0, max: null}
+    - name: Sold
+      dtype: bool
+      nullable: false
+      value_set: [true, false]
+    - name: Inquiry
+      dtype: bool
+      nullable: false
+      value_set: [true, false]
+    - name: PreBid
+      dtype: bool
+      nullable: false
+      value_set: [true, false]
+    - name: user_prev_interaction_count
+      dtype: float64
+      nullable: true
+    - name: user_prev_sold_count
+      dtype: float64
+      nullable: true
+    - name: user_prev_inquiry_count
+      dtype: float64
+      nullable: true
+    - name: user_prev_prebid_count
+      dtype: float64
+      nullable: true
+    - name: user_prev_positive_events
+      dtype: float64
+      nullable: true
+    - name: user_days_since_last_interaction
+      dtype: float64
+      nullable: true
+    - name: user_days_since_first_interaction
+      dtype: float64
+      nullable: true
+    - name: user_interaction_rate
+      dtype: float64
+      nullable: true
+    - name: user_top_category
+      dtype: object
+      nullable: true
+    - name: auction_lot_count
+      dtype: float64
+      nullable: true
+    - name: estimate_midpoint
+      dtype: float64
+      nullable: true
+    - name: estimate_spread
+      dtype: float64
+      nullable: true
+    - name: estimate_relative_spread
+      dtype: float64
+      nullable: true
+    - name: has_hammer_price
+      dtype: bool
+      nullable: false
+    - name: ozl_year
+      dtype: float64
+      nullable: true
+    - name: ozl_century
+      dtype: float64
+      nullable: true
+    - name: ozl_region
+      dtype: object
+      nullable: true
+    - name: dimensions_value_count
+      dtype: float64
+      nullable: true
+    - name: dimensions_volume
+      dtype: float64
+      nullable: true
+    - name: text_emb_000
+      dtype: float64
+      nullable: true
+    - name: text_emb_001
+      dtype: float64
+      nullable: true
+    - name: text_emb_002
+      dtype: float64
+      nullable: true
+    - name: text_emb_003
+      dtype: float64
+      nullable: true
+    - name: text_emb_004
+      dtype: float64
+      nullable: true
+    - name: text_emb_005
+      dtype: float64
+      nullable: true
+    - name: text_emb_006
+      dtype: float64
+      nullable: true
+    - name: text_emb_007
+      dtype: float64
+      nullable: true
+    - name: text_emb_008
+      dtype: float64
+      nullable: true
+    - name: text_emb_009
+      dtype: float64
+      nullable: true
+    - name: text_emb_010
+      dtype: float64
+      nullable: true
+    - name: text_emb_011
+      dtype: float64
+      nullable: true
+    - name: text_emb_012
+      dtype: float64
+      nullable: true
+    - name: text_emb_013
+      dtype: float64
+      nullable: true
+    - name: text_emb_014
+      dtype: float64
+      nullable: true
+    - name: text_emb_015
+      dtype: float64
+      nullable: true
+    - name: text_emb_016
+      dtype: float64
+      nullable: true
+    - name: text_emb_017
+      dtype: float64
+      nullable: true
+    - name: text_emb_018
+      dtype: float64
+      nullable: true
+    - name: text_emb_019
+      dtype: float64
+      nullable: true
+    - name: text_emb_020
+      dtype: float64
+      nullable: true
+    - name: text_emb_021
+      dtype: float64
+      nullable: true
+    - name: text_emb_022
+      dtype: float64
+      nullable: true
+    - name: text_emb_023
+      dtype: float64
+      nullable: true
+    - name: text_emb_024
+      dtype: float64
+      nullable: true
+    - name: text_emb_025
+      dtype: float64
+      nullable: true
+    - name: text_emb_026
+      dtype: float64
+      nullable: true
+    - name: text_emb_027
+      dtype: float64
+      nullable: true
+    - name: text_emb_028
+      dtype: float64
+      nullable: true
+    - name: text_emb_029
+      dtype: float64
+      nullable: true
+    - name: text_emb_030
+      dtype: float64
+      nullable: true
+    - name: text_emb_031
+      dtype: float64
+      nullable: true
+    - name: text_emb_032
+      dtype: float64
+      nullable: true
+    - name: text_emb_033
+      dtype: float64
+      nullable: true
+    - name: text_emb_034
+      dtype: float64
+      nullable: true
+    - name: text_emb_035
+      dtype: float64
+      nullable: true
+    - name: text_emb_036
+      dtype: float64
+      nullable: true
+    - name: text_emb_037
+      dtype: float64
+      nullable: true
+    - name: text_emb_038
+      dtype: float64
+      nullable: true
+    - name: text_emb_039
+      dtype: float64
+      nullable: true
+    - name: text_emb_040
+      dtype: float64
+      nullable: true
+    - name: text_emb_041
+      dtype: float64
+      nullable: true
+    - name: text_emb_042
+      dtype: float64
+      nullable: true
+    - name: text_emb_043
+      dtype: float64
+      nullable: true
+    - name: text_emb_044
+      dtype: float64
+      nullable: true
+    - name: text_emb_045
+      dtype: float64
+      nullable: true
+    - name: text_emb_046
+      dtype: float64
+      nullable: true
+    - name: text_emb_047
+      dtype: float64
+      nullable: true
+    - name: text_emb_048
+      dtype: float64
+      nullable: true
+    - name: text_emb_049
+      dtype: float64
+      nullable: true
+    - name: text_emb_050
+      dtype: float64
+      nullable: true
+    - name: text_emb_051
+      dtype: float64
+      nullable: true
+    - name: text_emb_052
+      dtype: float64
+      nullable: true
+    - name: text_emb_053
+      dtype: float64
+      nullable: true
+    - name: text_emb_054
+      dtype: float64
+      nullable: true
+    - name: text_emb_055
+      dtype: float64
+      nullable: true
+    - name: text_emb_056
+      dtype: float64
+      nullable: true
+    - name: text_emb_057
+      dtype: float64
+      nullable: true
+    - name: text_emb_058
+      dtype: float64
+      nullable: true
+    - name: text_emb_059
+      dtype: float64
+      nullable: true
+    - name: text_emb_060
+      dtype: float64
+      nullable: true
+    - name: text_emb_061
+      dtype: float64
+      nullable: true
+    - name: text_emb_062
+      dtype: float64
+      nullable: true
+    - name: text_emb_063
+      dtype: float64
+      nullable: true
+    - name: text_emb_064
+      dtype: float64
+      nullable: true
+    - name: text_emb_065
+      dtype: float64
+      nullable: true
+    - name: text_emb_066
+      dtype: float64
+      nullable: true
+    - name: text_emb_067
+      dtype: float64
+      nullable: true
+    - name: text_emb_068
+      dtype: float64
+      nullable: true
+    - name: text_emb_069
+      dtype: float64
+      nullable: true
+    - name: text_emb_070
+      dtype: float64
+      nullable: true
+    - name: text_emb_071
+      dtype: float64
+      nullable: true
+    - name: text_emb_072
+      dtype: float64
+      nullable: true
+    - name: text_emb_073
+      dtype: float64
+      nullable: true
+    - name: text_emb_074
+      dtype: float64
+      nullable: true
+    - name: text_emb_075
+      dtype: float64
+      nullable: true
+    - name: text_emb_076
+      dtype: float64
+      nullable: true
+    - name: text_emb_077
+      dtype: float64
+      nullable: true
+    - name: text_emb_078
+      dtype: float64
+      nullable: true
+    - name: text_emb_079
+      dtype: float64
+      nullable: true
+    - name: text_emb_080
+      dtype: float64
+      nullable: true
+    - name: text_emb_081
+      dtype: float64
+      nullable: true
+    - name: text_emb_082
+      dtype: float64
+      nullable: true
+    - name: text_emb_083
+      dtype: float64
+      nullable: true
+    - name: text_emb_084
+      dtype: float64
+      nullable: true
+    - name: text_emb_085
+      dtype: float64
+      nullable: true
+    - name: text_emb_086
+      dtype: float64
+      nullable: true
+    - name: text_emb_087
+      dtype: float64
+      nullable: true
+    - name: text_emb_088
+      dtype: float64
+      nullable: true
+    - name: text_emb_089
+      dtype: float64
+      nullable: true
+    - name: text_emb_090
+      dtype: float64
+      nullable: true
+    - name: text_emb_091
+      dtype: float64
+      nullable: true
+    - name: text_emb_092
+      dtype: float64
+      nullable: true
+    - name: text_emb_093
+      dtype: float64
+      nullable: true
+    - name: text_emb_094
+      dtype: float64
+      nullable: true
+    - name: text_emb_095
+      dtype: float64
+      nullable: true
+    - name: text_emb_096
+      dtype: float64
+      nullable: true
+    - name: text_emb_097
+      dtype: float64
+      nullable: true
+    - name: text_emb_098
+      dtype: float64
+      nullable: true
+    - name: text_emb_099
+      dtype: float64
+      nullable: true
+    - name: text_emb_100
+      dtype: float64
+      nullable: true
+    - name: text_emb_101
+      dtype: float64
+      nullable: true
+    - name: text_emb_102
+      dtype: float64
+      nullable: true
+    - name: text_emb_103
+      dtype: float64
+      nullable: true
+    - name: text_emb_104
+      dtype: float64
+      nullable: true
+    - name: text_emb_105
+      dtype: float64
+      nullable: true
+    - name: text_emb_106
+      dtype: float64
+      nullable: true
+    - name: text_emb_107
+      dtype: float64
+      nullable: true
+    - name: text_emb_108
+      dtype: float64
+      nullable: true
+    - name: text_emb_109
+      dtype: float64
+      nullable: true
+    - name: text_emb_110
+      dtype: float64
+      nullable: true
+    - name: text_emb_111
+      dtype: float64
+      nullable: true
+    - name: text_emb_112
+      dtype: float64
+      nullable: true
+    - name: text_emb_113
+      dtype: float64
+      nullable: true
+    - name: text_emb_114
+      dtype: float64
+      nullable: true
+    - name: text_emb_115
+      dtype: float64
+      nullable: true
+    - name: text_emb_116
+      dtype: float64
+      nullable: true
+    - name: text_emb_117
+      dtype: float64
+      nullable: true
+    - name: text_emb_118
+      dtype: float64
+      nullable: true
+    - name: text_emb_119
+      dtype: float64
+      nullable: true
+    - name: text_emb_120
+      dtype: float64
+      nullable: true
+    - name: text_emb_121
+      dtype: float64
+      nullable: true
+    - name: text_emb_122
+      dtype: float64
+      nullable: true
+    - name: text_emb_123
+      dtype: float64
+      nullable: true
+    - name: text_emb_124
+      dtype: float64
+      nullable: true
+    - name: text_emb_125
+      dtype: float64
+      nullable: true
+    - name: text_emb_126
+      dtype: float64
+      nullable: true
+    - name: text_emb_127
+      dtype: float64
+      nullable: true

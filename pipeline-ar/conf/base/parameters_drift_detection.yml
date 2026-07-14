@@ -1,0 +1,233 @@
+# Layer-config knobs for the HHT-AG layered drift detector.
+# Originally written for the (now-deleted) `drift_detection` pipeline;
+# kept under the `drift_detection:` namespace so all layer helpers and
+# the new `drift_stream` orchestrator continue to read the same knobs.
+# See ``docs/DATA_DRIFT.md`` §3b for the design rationale.
+
+drift_detection:
+  # Legacy α for the supplementary KS/χ² statistics reported alongside
+  # the Webb σ_PX. The operational alarm uses calibration-derived
+  # per-feature thresholds, not α.
+  alpha: 0.01
+
+  # Webb 2018 σ_PX / σ_PXgivenY estimator parameters. Must match the
+  # values used to *build* the calibration artefact in drift_profiling
+  # (otherwise the historical p95 thresholds are not comparable to the
+  # live signal).
+  webb:
+    # 7 selected by two-sample SNR sweep — see docs/BIN_COUNT_RATIONALE.md.
+    # Must match drift_profiling.webb.n_bins (calibration p95 is bin-count
+    # specific). At 5 bins the zero-inflated count features collapse to a
+    # degenerate single bin and σ_PX is identically zero.
+    n_bins: 7                 # equal-frequency bins for numeric features
+    min_class_n: 30           # min rows per class to compute σ_PXgivenY
+
+  # Column selection. "__AUTO__" means: read the candidate column list from
+  # feature_metadata, then split numeric vs categorical by dtype.
+  features:
+    numeric: "__AUTO__"
+    categorical: "__AUTO__"
+
+  exclude_columns:
+    - "Auction ID"
+    - "Item ID"
+    - "Customer ID"
+    - "Short Description (EN)"
+    - "Short Description (DE)"
+    - "OZL"
+    - "Sold"
+    - "Inquiry"
+    - "PreBid"
+    # Auction-context features that vary naturally per auction (auction
+    # size, sale identifier-ish) — not actionable drift signal.
+    - "auction_lot_count"
+    # has_hammer_price is a binary indicator that's essentially constant
+    # for the eval cohort (lots either resolved with a hammer price or
+    # didn't) — its σ_PX is structurally 0 and clutters the heatmap.
+    - "has_hammer_price"
+  # Prefix-based exclusion for whole column families. text_emb_* (128
+  # SVD components) are tested as a block by Layer 1b PCA-CD; they
+  # shouldn't also flood Layer 1a's per-feature σ_PX list.
+  exclude_column_prefixes:
+    - "text_emb_"
+
+  # MultiRec primary target. Interaction = (Sold | Inquiry | PreBid) is
+  # the binary label the ranker actually predicts end to end.
+  label_column: "Interaction"
+  date_column: "Auction Date"
+
+  # ----------------------------------------------------------------------
+  # Layer 0 — sample-size + unseen-category guard
+  # ----------------------------------------------------------------------
+  # Primary features (those with Webb pattern `abrupt` in the historical
+  # calibration) trigger a max-severity alarm if a new categorical value
+  # appears in the test cohort. The list is read from the calibration
+  # artefact; `extra_primary_features` lets the operator pin additional
+  # columns regardless of historical pattern.
+  layer0:
+    min_rows: 50
+    extra_primary_features: []
+    # Vocabulary-guard exclusions. `Auction Type` at this house behaves as
+    # a per-sale title (curated themes like "Six Continents"); its
+    # vocabulary is unbounded by design, so almost every fresh auction
+    # introduces a new value and the warn would degrade to noise. Bounded
+    # categoricals (`Category`, `Portal`) remain.
+    exclude_features:
+      - "Auction Type"
+
+  # L3b reference geometry — match profiling so the calibration p95
+  # remains a valid alarm threshold. Profiling estimated σ_PXgivenY
+  # between an 8-date ref and a 3-date test sliding window across the
+  # historical timeline; the resulting p95 reflects the noise of that
+  # window-vs-window comparison. If the forward detector compares the
+  # *full* val against a 3-auction fresh window instead, the empirical
+  # Hellinger picks up small-sample-vs-large-population bias that has
+  # nothing to do with drift (val-vs-subset-of-val already hits 0.22 for
+  # Sold — essentially at the 0.244 p95). Slicing the trailing 8 val
+  # dates restores the geometry the calibration was estimated under.
+  layer3_conditional:
+    ref_window_dates: 8
+
+  # ----------------------------------------------------------------------
+  # Layer 1 — unsupervised covariate, embedding and class-conditional
+  # ----------------------------------------------------------------------
+  layer1:
+    # σ_PX threshold rules per Webb pattern:
+    #   - abrupt    → p99 (sharp cutoff for historically-abrupt features)
+    #   - recurring → mean + seasonal_k * std (seasonal envelope; default
+    #     k=2 keeps ~95% of seasonal variation as null)
+    #   - none/other → p95
+    seasonal_k: 2.0
+    # Fallback threshold for features absent from the calibration
+    # (the Webb 2016 abrupt cutoff δ).
+    fallback_threshold: 0.10
+    # Number of historically-abrupt features that must alarm
+    # simultaneously for Layer-1 to escalate to `structural`.
+    n_abrupt_for_structural: 2
+    # PCA-CD on text embeddings (Phase 2). Embedding column prefix
+    # matches the TF-IDF/SVD output convention (`text_emb_0`, `text_emb_1`, …).
+    pca_cd_components: 20
+    embedding_col_prefix: "text_emb_"
+    # Forward σ_PXgivenY (Webb 2018 eq. 9) per interaction-type class.
+    # `pxgiveny_classes` is read from calibration if omitted; PreBid is
+    # already excluded there. `class_column` is the multinomial Y axis.
+    class_column: "Interaction Type"
+    # pxgiveny_classes: ["Sold", "Inquiry"]   # defaults to calibration
+
+  # ----------------------------------------------------------------------
+  # Layer 2 — SAMM JSD on interaction_probs
+  # ----------------------------------------------------------------------
+  # The aggregate threshold is the bootstrap p95 of JSD under the
+  # no-drift null (resample the training-era scores twice). Replaces the
+  # old warmup branch — production runs always have a real threshold.
+  score_signal:
+    bins: 50
+    bin_method: "quantile"          # "quantile" | "uniform" | "log"
+    bootstrap_n: 200
+    bootstrap_seed: 1729
+    # bootstrap_sample_size: 5000   # null → use min(|R|, |T|)
+    # Per-auction minimum n: below this, JSD is reported `incomplete`
+    # (size-matched bootstrap threshold is too loose to be informative).
+    min_samples_for_alarm: 100
+    # SAMM-paper (Pinto et al. 2019 §3.2) temporal-percentile threshold.
+    # Once `min_history_for_temporal_threshold` past auctions have run
+    # with status `tested`, the L2 threshold becomes
+    #   max(bootstrap_floor, p{temporal_percentile} of past JSDs)
+    # so we alarm on a *spike* relative to the system's own baseline,
+    # not on every JSD that's significant against a within-reference null.
+    # Below burn-in count, only the bootstrap floor applies — early
+    # auctions can still alarm but treat the result as preliminary.
+    min_history_for_temporal_threshold: 2
+    temporal_percentile: 95
+    # Stratified per-class JSD (mirrors σ_PXgivenY decomposition).
+    class_column: "Interaction Type"
+    stratify_classes:
+      - "Sold"
+      - "Inquiry"
+    # Layer 3a class σ_PY threshold — multinomial Hellinger on
+    # Interaction Type shares (Sold/Inquiry/PreBid). 0.10 is Webb's
+    # "small" cut for binned Hellinger; tune from drift_profiling's
+    # σ_PY trajectory in a follow-up.
+    class_alarm_threshold: 0.10
+    # PreBid is excluded by per-class σ_PXgivenY (small-n) but its
+    # share IS part of the prior — including it gives a 3-class prior.
+    class_share_classes:
+      - "Sold"
+      - "Inquiry"
+      - "PreBid"
+
+  # ----------------------------------------------------------------------
+  # Layer 3 — label-aware confirmation
+  # ----------------------------------------------------------------------
+  # ADWIN was dropped from Layer 3 (see docs/stream_exploration.md §4.7).
+  # Rationale: ADWIN is a streaming change-point detector for long-running
+  # per-observation streams where mid-stream drift can occur. Our setup is
+  # a batch comparison (frozen reference vs short post-cutoff fresh cohort).
+  # The fresh stream is uniformly drifted relative to ref, not within
+  # itself, so ADWIN finds 0 change points by design. STEPD captures the
+  # ref-vs-fresh shift directly. ADWIN's primitives (`adwin_detect`,
+  # `regularise_drift_points`) remain in utils/drift_detection.py for a
+  # future streaming generalization but are not wired into drift_stream.
+
+  # Aggregate STEPD two-proportion z-test on classifier error rate
+  # between reference (multirec_val_predictions) and fresh cohorts.
+  #
+  # *Threshold derivation* — historically the per-test asymptotic
+  # α = 0.01 (legacy field below) was the only gate. That choice was
+  # unprincipled for our cohort geometry: §6 of
+  # docs/L3C_THRESHOLD_REVIEW.md shows the asymptotic z-null fires
+  # ~29× the nominal rate on the val reference because of
+  # within-auction cluster correlation.
+  #
+  # As of 2026-06-05 the **calibrated gate is the operational alarm**:
+  # `use_empirical_null: true` makes `_update_layer3` read the
+  # `stepd_hr1_null` block from feature_drift_calibration.json
+  # (Conde et al. 2022 Eq. 3 empirical p-values from a paper-strict
+  # auction-level bootstrap built in drift_profiling), then apply
+  # Holm-Bonferroni across the L3c family (Eq. 4) at
+  # `family_wise_alpha`. The legacy `alpha` field stays as a fallback
+  # for runs where the calibration block is missing.
+  stepd:
+    use_empirical_null: true       # operational gate — Conde et al. Eq. 3 + Eq. 4
+    family_wise_alpha: 0.01        # Holm FWER across {aggregate, Sold, Inquiry}
+    alpha: 0.01                    # legacy per-test asymptotic α — diagnostics only
+    threshold: 0.5
+    min_samples_per_cohort: 100
+    # Per-class STEPD adds Sold + Inquiry tests separately (PreBid
+    # excluded by small-n design). `class_column` defaults to the Y
+    # axis used by σ_PXgivenY for consistency.
+    class_column: "Interaction Type"
+    classes:
+      - "Sold"
+      - "Inquiry"
+    min_samples_per_class: 100
+
+  # Layer-3 verdict: alarm if aggregate STEPD rejects OR any per-class
+  # STEPD rejects. (ADWIN removed — see comment above.)
+  layer3: {}
+
+  # ----------------------------------------------------------------------
+  # Layer 4 — GBDT explanation + ROC validation
+  # ----------------------------------------------------------------------
+  explanation_gbdt:
+    n_estimators: 50
+    n_splits: 5
+    max_depth: 5
+    top_features: 5
+    top_events: 100
+
+  mic_filter:
+    n_permutations: 60
+    alpha: 0.05
+    # If the MIC filter drops more than this fraction of features
+    # (default 50%), fall back to the raw feature set for GBDT —
+    # the auction-date stream is inherently time-correlated and the
+    # filter as parameterised will otherwise produce empty reports.
+    relax_threshold: 0.5
+
+  # ROC verdict threshold kept for the binary "alarm"/"valley" label;
+  # the summary additionally reports the continuous AUC and a
+  # normal-approximation 95% CI so the boundary is no longer a sharp
+  # cliff.
+  roc_alarm_threshold: 0.6
+  validation_curve_steps: 20

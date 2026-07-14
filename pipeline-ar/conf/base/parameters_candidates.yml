@@ -1,0 +1,17 @@
+candidates:
+  category:
+    # top-k lots per auction by historical category popularity
+    top_k: 33
+  co_visitation:
+    # top-k lots per auction by user co-visitation signal
+    top_k: 33
+    max_neighbors: 100
+  content:
+    # top-k lots per auction by content similarity (user profile vs lot embeddings)
+    top_k: 33
+  combine:
+    max_candidates: 99
+    weights:
+      category: 1.0
+      covisitation: 1.0
+      content: 1.0
